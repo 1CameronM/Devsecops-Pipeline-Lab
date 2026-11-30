@@ -19,7 +19,8 @@ def user():
     db = sqlite3.connect(":memory:")
     db.execute("CREATE TABLE users (name TEXT, role TEXT)")
     db.execute("INSERT INTO users VALUES ('alice', 'admin')")
-    rows = db.execute("SELECT * FROM users WHERE name = ?", (name,)).fetchall()
+    query = "SELECT * FROM users WHERE name = '" + name + "'"
+    rows = db.execute(query).fetchall()
     return Response(str(rows), mimetype="text/plain")
 
 
