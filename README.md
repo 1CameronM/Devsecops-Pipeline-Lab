@@ -35,21 +35,21 @@ The app itself is a small Python Flask app that runs in Docker. The first versio
 
 I put a fake API key on a test branch to see what would happen. Gitleaks caught it and failed the pull request, so I closed it without merging. If this was a real key, deleting the branch wouldn't be enough. I'd have to revoke it and make a new one.
 
-![Gitleaks finding](screenshots/01-gitleaks-finding.png)
+![Gitleaks finding](devsecops-screenshots/screenshots/01-gitleaks-finding.png)
 
 ## Before the fixes
 
 CodeQL found command injection (Critical), SQL injection (High), and Flask debug mode left on (High).
 
-![CodeQL alerts before](screenshots/02-codeql-before.png)
+![CodeQL alerts before](devsecops-screenshots/screenshots/02-codeql-before.png)
 
 Dependabot found 17 alerts from my old versions of Flask, Werkzeug, and requests.
 
-![Dependabot alerts before](screenshots/03-dependabot-before.png)
+![Dependabot alerts before](devsecops-screenshots/screenshots/03-dependabot-before.png)
 
 Trivy showed that most of the risk was coming from the base image and not my own code, which I thought was one of the most interesting parts.
 
-![Trivy results before](screenshots/04-trivy-before.png)
+![Trivy results before](devsecops-screenshots/screenshots/04-trivy-before.png)
 
 ## How I fixed it
 
@@ -63,19 +63,19 @@ Trivy showed that most of the risk was coming from the base image and not my own
 | Container running as root | Added a non root user |
 | Leftover pip finding | Removed pip after installing the libraries |
 
-![All checks passed](screenshots/05-checks-passed.png)
+![All checks passed](devsecops-screenshots/screenshots/05-checks-passed.png)
 
-![CodeQL alerts after](screenshots/06-codeql-after.png)
+![CodeQL alerts after](devsecops-screenshots/screenshots/06-codeql-after.png)
 
-![Dependabot alerts after](screenshots/07-dependabot-after.png)
+![Dependabot alerts after](devsecops-screenshots/screenshots/07-dependabot-after.png)
 
 ## Blocking bad code
 
 I added a ruleset on `main` that requires a pull request, requires all three scan jobs to pass, and blocks any CodeQL alert that's High or worse. To test it, I put the SQL injection bug back in on a new branch. CodeQL pointed out the exact line and GitHub wouldn't let me merge it.
 
-![SQL injection flagged](screenshots/08-sql-injection-flagged.png)
+![SQL injection flagged](devsecops-screenshots/screenshots/08-sql-injection-flagged.png)
 
-![Merge blocked](screenshots/09-merge-blocked.png)
+![Merge blocked](devsecops-screenshots/screenshots/09-merge-blocked.png)
 
 ## Issues I ran into
 
