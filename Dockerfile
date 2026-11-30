@@ -4,9 +4,10 @@ RUN apt-get update && apt-get upgrade -y \
     && apt-get install -y --no-install-recommends iputils-ping \
     && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
-RUN pip install --no-cache-dir --upgrade pip
 COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+# Fixed: remove pip after installing, the app doesn't need it to run
+RUN pip install --no-cache-dir -r requirements.txt \
+    && pip uninstall -y pip
 COPY app.py .
 # Fixed: run as a non-root user
 RUN useradd --create-home appuser
